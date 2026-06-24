@@ -1,0 +1,24 @@
+[project]
+name = "weather4cast-benchmark"
+version = "0.1.0"
+description = "Chronos-2 vs Chronos-2-ECHO vs Aurora benchmark on Weather4Cast 2025"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "torchvision",
+    "numpy",
+    "h5py",
+    "pandas",
+    "pyarrow",
+    "einops",
+    "pyyaml",
+    "matplotlib",
+    "tqdm",
+    "pytorch-lightning>=2.0",
+]
+
+[project.optional-dependencies]
+chronos = [
+    "chronos-forecasting @ git+https://github.com/2018wzh/chronos-echo.git",
+]
+aurora = ["aurora-model==0.2.0"]

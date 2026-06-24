@@ -1,0 +1,89 @@
+# Weather4Cast 2025 Benchmark — Global Configuration
+
+data:
+  root: "data"
+  years: [2019, 2020]
+  sensor: "OPERA"          # OPERA = radar rain rates
+  input_steps: 4           # past 1h = 4 × 15min
+  target_steps: 16         # future 4h = 16 × 15min
+  spatial_size: 252        # H, W of the full crop
+  channels: 1              # single rain-rate channel
+
+# Region splits
+regions:
+  train:
+    - boxi_0015
+    - boxi_0034
+    - boxi_0076
+  val:
+    - roxi_0004
+    - roxi_0005
+    - roxi_0006
+    - roxi_0007
+
+# ROI / image patch extraction
+roi:
+  patch_size: 64           # image patch for ECHO/Aurora (crop from 252×252 center)
+  stats:
+    # Statistics extracted per time step, per channel
+    functions: [mean, max, min, std]
+    context_ratio: 1.5     # surrounding context multiplier for context stats
+
+# Rainfall bins (cumulative mm over 4h)
+bins:
+  num: 64
+  max_val: 10.0             # max cumulative rainfall observed ~5mm, use 10 for margin
+
+# Loss configuration
+loss:
+  weighted_ce: 1.0
+  discrete_crps: 0.5
+  class_weight_method: "inverse_freq"   # or "balanced", "none"
+
+# Training defaults
+training:
+  batch_size: 32
+  learning_rate: 1.0e-4
+  max_epochs: 50
+  warmup_epochs: 3
+  weight_decay: 1.0e-5
+  grad_clip: 1.0
+  precision: "16-mixed"    # AMP
+  accumulate_grad_batches: 1
+  val_check_interval: 0.5  # validate twice per epoch
+  early_stopping_patience: 10
+  num_workers: 4
+  seed: 42
+
+# Model-specific configs
+chronos2:
+  model_id: "amazon/chronos-2"     # 120M base model
+  freeze_backbone: true
+  hidden_dim: 768                  # Chronos-2 base hidden dim
+  context_length: 512
+
+chronos2_echo:
+  model_id: "amazon/chronos-2"
+  freeze_chronos: true             # freeze Chronos-2, train ECHO + head
+  image_encoder: "resnet18"        # resnet18 | vit_tiny | convnext_tiny
+  image_size: 64                   # patch crop size
+  echo:
+    cross_attention_heads: 8
+    cross_attention_layers: 2
+    gate_hidden: 128
+    dropout: 0.1
+
+aurora:
+  model_id: "DecisionIntelligence/Aurora"
+  pretrained: true
+  freeze_backbone: true
+
+# Evaluation
+eval:
+  crps_num_samples: 100
+  rainfall_categories:
+    no_rain:        [0, 0]
+    light_rain:     [0, 0.5]
+    moderate_rain:  [0.5, 2]
+    heavy_rain:     [2, 5]
+    extreme_rain:   [5, 1e9]

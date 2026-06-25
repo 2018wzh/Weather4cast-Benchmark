@@ -4,11 +4,11 @@ ROI-level probabilistic rainfall forecasting benchmark comparing three pretraine
 
 ## Models
 
-| Model | Type | Input | Source |
-|-------|------|-------|--------|
-| **Chronos-2** | Pure time series | ROI statistics + covariates | [amazon/chronos-2](https://huggingface.co/amazon/chronos-2) |
-| **Chronos-2-ECHO** | Multimodal (TS + radar image) | ROI stats + radar patches + covariates | [2018wzh/chronos-echo](https://github.com/2018wzh/chronos-echo) |
-| **Aurora** | Multimodal foundation model | Time series + vision modality | [DecisionIntelligence/Aurora](https://github.com/decisionintelligence/Aurora) |
+| Model                    | Type                          | Input                                  | Source                                                                     |
+| ------------------------ | ----------------------------- | -------------------------------------- | -------------------------------------------------------------------------- |
+| **Chronos-2**      | Pure time series              | ROI statistics + covariates            | [amazon/chronos-2](https://huggingface.co/amazon/chronos-2)                   |
+| **Chronos-2-ECHO** | Multimodal (TS + radar image) | ROI stats + radar patches + covariates | [`chronos2-echo`](https://github.com/2018wzh/chronos-echo)                    |
+| **Aurora**         | Multimodal foundation model   | Time series + vision modality          | [DecisionIntelligence/Aurora](https://github.com/decisionintelligence/Aurora) |
 
 ## Task
 
@@ -24,7 +24,7 @@ Past 1h radar rain rate (4 frames × 15min, 252×252 grid)
 pip install -e .
 
 # 2. Install model packages
-pip install "chronos-forecasting @ git+https://github.com/2018wzh/chronos-echo.git"
+pip install "chronos2-echo @ git+https://github.com/2018wzh/chronos-echo.git"
 pip install aurora-model==0.2.0
 
 # 3. Validate data
@@ -88,28 +88,29 @@ Weather4cast-Benchmark/
 
 ## Metrics
 
-| Metric | Description |
-|--------|-------------|
-| **CRPS** | Continuous Ranked Probability Score (primary) |
-| MAE | Mean absolute error of expected value |
-| RMSE | Root mean squared error |
-| Rainy-MAE | MAE on rainy samples only (y > 0) |
-| Heavy-Recall | Recall for heavy rain (y > threshold) |
-| Region-wise CRPS | Per-region CRPS for generalization analysis |
+| Metric           | Description                                   |
+| ---------------- | --------------------------------------------- |
+| **CRPS**   | Continuous Ranked Probability Score (primary) |
+| MAE              | Mean absolute error of expected value         |
+| RMSE             | Root mean squared error                       |
+| Rainy-MAE        | MAE on rainy samples only (y > 0)             |
+| Heavy-Recall     | Recall for heavy rain (y > threshold)         |
+| Region-wise CRPS | Per-region CRPS for generalization analysis   |
 
 Rainfall intensity buckets:
 
-| Category | Range |
-|----------|-------|
-| No rain | y = 0 |
-| Light rain | 0 < y ≤ 0.5 |
+| Category      | Range        |
+| ------------- | ------------ |
+| No rain       | y = 0        |
+| Light rain    | 0 < y ≤ 0.5 |
 | Moderate rain | 0.5 < y ≤ 2 |
-| Heavy rain | 2 < y ≤ 5 |
-| Extreme rain | y > 5 |
+| Heavy rain    | 2 < y ≤ 5   |
+| Extreme rain  | y > 5        |
 
 ## Configuration
 
 Edit `configs/default.yaml` to adjust:
+
 - `data.input_steps` / `data.target_steps` — window sizes
 - `regions.train` / `regions.val` — region splits
 - `bins.num` / `bins.max_val` — rainfall distribution bins
@@ -119,13 +120,13 @@ Edit `configs/default.yaml` to adjust:
 
 ## Experiments
 
-| # | Model | Mode |
-|---|-------|------|
-| 1 | Chronos-2 | zero-shot |
-| 2 | Chronos-2 | fine-tuned |
-| 3 | Aurora | zero-shot |
-| 4 | Aurora | fine-tuned |
-| 5 | Chronos-2-ECHO | zero-shot |
+| # | Model                    | Mode                 |
+| - | ------------------------ | -------------------- |
+| 1 | Chronos-2                | zero-shot            |
+| 2 | Chronos-2                | fine-tuned           |
+| 3 | Aurora                   | zero-shot            |
+| 4 | Aurora                   | fine-tuned           |
+| 5 | Chronos-2-ECHO           | zero-shot            |
 | 6 | **Chronos-2-ECHO** | **fine-tuned** |
 
 Ablations: w/o image encoder, w/o event gate, w/o covariates, CE-only, CRPS-only.

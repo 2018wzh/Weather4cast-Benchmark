@@ -19,6 +19,6 @@ dependencies = [
 
 [project.optional-dependencies]
 chronos = [
-    "chronos-forecasting @ git+https://github.com/2018wzh/chronos-echo.git",
+    "chronos2-echo @ git+https://github.com/2018wzh/chronos-echo.git",
 ]
 aurora = ["aurora-model==0.2.0"]
